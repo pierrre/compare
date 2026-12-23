@@ -7,4 +7,4 @@ require (
 	github.com/pierrre/go-libs v0.41.6
 )
 
-require github.com/pierrre/pretty v0.26.9 // indirect
+require github.com/pierrre/pretty v0.27.0 // indirect
