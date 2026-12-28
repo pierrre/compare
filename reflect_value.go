@@ -2,6 +2,8 @@ package compare
 
 import (
 	"reflect"
+
+	"github.com/pierrre/go-libs/reflectutil"
 )
 
 var reflectValueType = reflect.TypeFor[reflect.Value]()
@@ -28,7 +30,16 @@ func (vc *ReflectValueComparator) CompareValues(st *State, v1, v2 reflect.Value)
 		return nil, false
 	}
 	if !v1.CanInterface() || !v2.CanInterface() {
-		return Res("not comparable", v1.Type(), v2.Type()), true
+		// Unexported fields (e.g. a reflect.Value stored in an unexported
+		// struct field) cannot be interfaced directly, but an addressable
+		// value can be converted. Only give up when both sides cannot be
+		// converted, or when only one side can.
+		var ok1, ok2 bool
+		v1, ok1 = reflectutil.ConvertValueCanInterface(v1)
+		v2, ok2 = reflectutil.ConvertValueCanInterface(v2)
+		if !ok1 || !ok2 {
+			return Res("not comparable", v1.Type(), v2.Type()), true
+		}
 	}
 	rv1, _ := reflect.TypeAssert[reflect.Value](v1)
 	rv2, _ := reflect.TypeAssert[reflect.Value](v2)

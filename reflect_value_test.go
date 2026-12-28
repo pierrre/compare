@@ -92,6 +92,16 @@ func init() {
 			},
 		},
 		{
+			Name: "UnexportedFieldDefault",
+			V1:   testReflectValueUnexported{rv: reflect.ValueOf(1)},
+			V2:   testReflectValueUnexported{rv: reflect.ValueOf(1)},
+		},
+		{
+			Name: "UnexportedFieldDifferentDefault",
+			V1:   testReflectValueUnexported{rv: reflect.ValueOf(1)},
+			V2:   testReflectValueUnexported{rv: reflect.ValueOf(2)},
+		},
+		{
 			Name: "Not",
 			V1:   "test",
 			V2:   "test",

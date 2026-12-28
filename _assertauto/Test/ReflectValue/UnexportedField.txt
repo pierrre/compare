@@ -1,9 +1,6 @@
-.rv: not comparable
-v1 = reflect.Value
-v2 = reflect.Value
-
+equal
 	========== assertauto ==========
 [github.com/pierrre/assert/assertauto.allocsPerRun] {
 	Runs: [int] 100,
-	Allocs: [float64] 4,
+	Allocs: [float64] 2,
 }
