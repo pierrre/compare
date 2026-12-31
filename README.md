@@ -17,3 +17,4 @@ Go compare library.
 ## Usage
 
 - [Compare](https://pkg.go.dev/github.com/pierrre/compare#example-package)
+- [Compare records with custom timestamp rules](https://pkg.go.dev/github.com/pierrre/compare#example-CommonComparator)

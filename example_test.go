@@ -2,6 +2,8 @@ package compare_test
 
 import (
 	"fmt"
+	"reflect"
+	"time"
 
 	. "github.com/pierrre/compare"
 )
@@ -59,4 +61,43 @@ func Example() {
 	// .Slice[2]: int not equal
 	// v1 = 3
 	// v2 = 4
+}
+
+// Compare database records while ignoring retrieval time and matching the
+// microsecond precision of the stored timestamp.
+func ExampleCommonComparator() {
+	type Record struct {
+		Name        string
+		UpdatedAt   time.Time
+		RetrievedAt time.Time
+	}
+
+	normalize := func(v reflect.Value) reflect.Value {
+		r, _ := reflect.TypeAssert[Record](v) // ByType selects only Record values.
+		r.UpdatedAt = r.UpdatedAt.Truncate(time.Microsecond)
+		r.RetrievedAt = time.Time{}
+		return reflect.ValueOf(r)
+	}
+	vc := NewCommonComparator()
+	vc.ByType[reflect.TypeFor[Record]()] = ValuesComparatorFunc(func(st *State, v1, v2 reflect.Value) (Result, bool) {
+		// Delegate directly to the struct comparator to avoid calling this
+		// function again for the same record. Fields use the usual rules.
+		return vc.Kind.Struct.CompareValues(st, normalize(v1), normalize(v2))
+	})
+	c := NewComparator(vc)
+
+	t := time.Unix(0, 123456789).UTC()
+	original := Record{Name: "Alice", UpdatedAt: t}
+	stored := Record{Name: "Alice", UpdatedAt: t.Truncate(time.Microsecond), RetrievedAt: t.Add(time.Hour)}
+	fmt.Println(len(c.Compare(original, stored)))
+
+	stored.Name = "Bob"
+	stored.UpdatedAt = stored.UpdatedAt.Add(time.Microsecond)
+	for _, diff := range c.Compare(original, stored) {
+		fmt.Println(diff.Path)
+	}
+	// Output:
+	// 0
+	// .Name
+	// .UpdatedAt
 }
